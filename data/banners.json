@@ -1,0 +1,34 @@
+{
+  "updated_at": "2026-07-23",
+  "games": [
+    { "id": "genshin", "name": "Genshin Impact",    "color": "#F2A65A" },
+    { "id": "hsr",     "name": "Honkai: Star Rail",  "color": "#9B8CF2" },
+    { "id": "zzz",     "name": "Zenless Zone Zero",  "color": "#F25C78" },
+    { "id": "ak",      "name": "Arknights",          "color": "#5CC8F2" },
+    { "id": "wuwa",    "name": "Wuthering Waves",    "color": "#6FE3A8" }
+  ],
+  "banners": [
+    { "id": "gi1", "gameId": "genshin", "title": "Sandrone & Citlali",        "start": "2026-07-01", "end": "2026-07-21", "confirmed": true },
+    { "id": "gi2", "gameId": "genshin", "title": "Raiden Shogun & Columbina", "start": "2026-07-21", "end": "2026-08-11", "confirmed": true },
+    { "id": "gi3", "gameId": "genshin", "title": "Odette debut (leak)",       "start": "2026-08-12", "end": "2026-09-02", "confirmed": false },
+    { "id": "gi4", "gameId": "genshin", "title": "Alyosha + reruns (leak)",   "start": "2026-09-02", "end": "2026-09-22", "confirmed": false },
+
+    { "id": "hs1", "gameId": "hsr", "title": "Himeko · Nova",                                "start": "2026-07-15", "end": "2026-08-25", "confirmed": true },
+    { "id": "hs2", "gameId": "hsr", "title": "Indelible Coterie: Sparxie/Dan Heng/Evernight", "start": "2026-07-15", "end": "2026-08-05", "confirmed": true },
+    { "id": "hs3", "gameId": "hsr", "title": "Indelible Coterie: Cerydra/Anaxa/Aventurine",   "start": "2026-08-05", "end": "2026-08-25", "confirmed": true },
+    { "id": "hs4", "gameId": "hsr", "title": "Fate Collab: Rin Tohsaka & Gilgamesh",          "start": "2026-07-24", "end": "2026-08-25", "confirmed": true },
+    { "id": "hs5", "gameId": "hsr", "title": "Robin · Summeretto (leak)",                     "start": "2026-08-25", "end": "2026-09-16", "confirmed": false },
+    { "id": "hs6", "gameId": "hsr", "title": "Aventurine · Waveflair (leak)",                 "start": "2026-09-16", "end": "2026-10-06", "confirmed": false },
+
+    { "id": "zz1", "gameId": "zzz", "title": "Norma & Sunna",         "start": "2026-07-08", "end": "2026-07-28", "confirmed": true },
+    { "id": "zz2", "gameId": "zzz", "title": "Remielle & Aria rerun", "start": "2026-07-29", "end": "2026-08-19", "confirmed": true },
+    { "id": "zz3", "gameId": "zzz", "title": "Sigrid debut",          "start": "2026-08-19", "end": "2026-09-08", "confirmed": true },
+
+    { "id": "ak1", "gameId": "ak", "title": "Ashes to Ashes, Ages on Ages: Wang & Ch'en the Dawnstreak", "start": "2026-07-16", "end": "2026-07-30", "confirmed": true },
+
+    { "id": "ww1", "gameId": "wuwa", "title": "Yangyang: Xuanling, Lynae & Luuk Herssen", "start": "2026-07-10", "end": "2026-07-31", "confirmed": true },
+    { "id": "ww2", "gameId": "wuwa", "title": "Suisui & Aemeath",                        "start": "2026-07-31", "end": "2026-08-19", "confirmed": true },
+    { "id": "ww3", "gameId": "wuwa", "title": "Qingxiao (leak, order TBC)",              "start": "2026-08-20", "end": "2026-09-10", "confirmed": false },
+    { "id": "ww4", "gameId": "wuwa", "title": "Jingran (leak, order TBC)",               "start": "2026-09-10", "end": "2026-10-01", "confirmed": false }
+  ]
+}

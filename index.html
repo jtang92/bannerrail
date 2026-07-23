@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BANNER RAIL — Your Gacha Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0F1220;
+    --surface: #171B2E;
+    --surface-2: #1D2238;
+    --rail: #2A2F4A;
+    --text: #EDEEF5;
+    --muted: #8A8FA8;
+    --gold: #E8B34E;
+    --danger: #F25C78;
+    --radius: 10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(232,179,78,0.07), transparent 60%),
+      radial-gradient(1000px 500px at 100% 0%, rgba(155,140,242,0.08), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter', system-ui, sans-serif;
+    min-height:100vh;
+  }
+  ::selection{ background: rgba(232,179,78,0.35); }
+
+  .wrap{ max-width:1180px; margin:0 auto; padding:28px 20px 80px; }
+
+  /* ---- Header ---- */
+  header.top{
+    display:flex; align-items:flex-end; justify-content:space-between;
+    gap:24px; flex-wrap:wrap; margin-bottom:26px;
+    border-bottom:1px solid var(--rail); padding-bottom:20px;
+  }
+  .brand h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700; font-size:clamp(28px,4vw,40px);
+    margin:0; letter-spacing:-0.02em; line-height:1;
+    display:flex; align-items:center; gap:12px;
+  }
+  .brand h1 .dot{
+    width:12px;height:12px;border-radius:50%;
+    background:var(--gold);
+    box-shadow:0 0 0 4px rgba(232,179,78,0.15), 0 0 14px rgba(232,179,78,0.6);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ transform:scale(1); opacity:1; }
+    50%{ transform:scale(1.35); opacity:0.7; }
+  }
+  .brand p{ margin:6px 0 0; color:var(--muted); font-size:14px; max-width:44ch; }
+  .today-badge{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px; color:var(--muted);
+    background:var(--surface); border:1px solid var(--rail);
+    padding:8px 14px; border-radius:999px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .today-badge b{ color:var(--gold); font-weight:700; }
+
+  /* ---- Toolbar ---- */
+  .toolbar{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:12px; flex-wrap:wrap; margin-bottom:16px;
+  }
+  .nav-btns{ display:flex; gap:8px; }
+  button, select, input{ font-family:inherit; }
+  .btn{
+    background:var(--surface); color:var(--text); border:1px solid var(--rail);
+    padding:9px 14px; border-radius:8px; font-size:13px; font-weight:500;
+    cursor:pointer; transition:border-color .15s, transform .15s, background .15s;
+    white-space:nowrap;
+  }
+  .btn:hover{ border-color:#3c4270; background:var(--surface-2); }
+  .btn:active{ transform:scale(0.97); }
+  .btn.gold{ border-color:rgba(232,179,78,0.5); color:var(--gold); }
+  .btn.gold:hover{ background:rgba(232,179,78,0.1); }
+  .actions{ display:flex; gap:8px; flex-wrap:wrap; }
+
+  /* ---- Timeline ---- */
+  .rail-outer{
+    background:var(--surface);
+    border:1px solid var(--rail);
+    border-radius:14px;
+    overflow:hidden;
+  }
+  .rail-scroll{
+    overflow-x:auto;
+    overflow-y:hidden;
+    position:relative;
+  }
+  .grid{
+    position:relative;
+    display:grid;
+    grid-template-columns: 150px 1fr;
+  }
+  .gutter-head, .gutter-row{
+    position:sticky; left:0; z-index:3;
+    background:var(--surface);
+    border-right:1px solid var(--rail);
+  }
+  .ruler-track{ position:relative; }
+  .ruler{
+    display:flex; height:44px; border-bottom:1px solid var(--rail);
+    position:sticky; top:0; z-index:2; background:var(--surface);
+  }
+  .ruler .day{
+    flex:none; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    border-right:1px solid rgba(42,47,74,0.5);
+    font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--muted);
+    position:relative;
+  }
+  .ruler .day.weekend{ background:rgba(255,255,255,0.02); }
+  .ruler .day .dnum{ font-weight:500; }
+  .ruler .day .month-flag{
+    position:absolute; top:2px; left:4px;
+    font-family:'Space Grotesk', sans-serif; font-size:10px; font-weight:700;
+    color:var(--gold); text-transform:uppercase; letter-spacing:0.04em;
+  }
+  .gutter-head{ height:44px; }
+
+  .row{ display:contents; }
+  .gutter-row{
+    display:flex; align-items:center; gap:10px;
+    padding:0 14px; height:64px;
+    border-bottom:1px solid var(--rail);
+  }
+  .swatch{ width:10px; height:10px; border-radius:3px; flex:none; }
+  .gname{ font-size:13px; font-weight:600; line-height:1.2; }
+  .row-remove{
+    margin-left:auto; opacity:0; background:none; border:none; color:var(--muted);
+    cursor:pointer; font-size:15px; line-height:1; padding:2px 4px;
+  }
+  .gutter-row:hover .row-remove{ opacity:1; }
+  .row-remove:hover{ color:var(--danger); }
+
+  .track{
+    position:relative; height:64px; border-bottom:1px solid var(--rail);
+  }
+  .track .cell{
+    position:absolute; top:0; bottom:0;
+    border-right:1px solid rgba(42,47,74,0.5);
+  }
+  .track .cell.weekend{ background:rgba(255,255,255,0.015); }
+
+  .banner{
+    position:absolute; top:9px; height:46px;
+    border-radius:8px;
+    display:flex; align-items:center;
+    padding:0 10px;
+    font-size:12px; font-weight:600;
+    color:#0F1220;
+    overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+    cursor:default;
+    box-shadow:0 2px 8px rgba(0,0,0,0.35);
+    opacity:0; transform:translateY(4px);
+    animation: rise .35s ease forwards;
+    border:1px solid rgba(255,255,255,0.25);
+  }
+  @keyframes rise{ to{ opacity:1; transform:translateY(0); } }
+  .banner:hover{ filter:brightness(1.08); z-index:5; }
+  .banner .x{
+    margin-left:auto; opacity:0; background:none; border:none; color:#0F1220;
+    cursor:pointer; font-weight:700; font-size:13px; padding:0 0 0 6px;
+  }
+  .banner:hover .x{ opacity:0.65; }
+  .banner .x:hover{ opacity:1; }
+
+  .banner.leak{
+    background-image: repeating-linear-gradient(135deg, rgba(255,255,255,0.35) 0 6px, transparent 6px 12px);
+    border:1px dashed rgba(15,18,32,0.55);
+    color:#0F1220;
+  }
+  .banner.leak .tag{
+    font-family:'JetBrains Mono', monospace; font-size:9px; font-weight:700;
+    background:rgba(15,18,32,0.75); color:#EDEEF5; padding:1px 5px; border-radius:4px;
+    margin-right:6px; letter-spacing:0.04em; flex:none;
+  }
+
+  .legend{
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+    font-size:12px; color:var(--muted); margin:12px 2px 0;
+  }
+  .legend .item{ display:flex; align-items:center; gap:6px; }
+  .legend .chip{ width:26px; height:12px; border-radius:4px; flex:none; background:var(--gold); }
+  .legend .chip.leak{
+    background-image: repeating-linear-gradient(135deg, rgba(255,255,255,0.5) 0 5px, var(--gold) 5px 10px);
+    border:1px dashed rgba(15,18,32,0.5);
+  }
+
+  .today-line{
+    position:absolute; top:0; bottom:0; width:2px;
+    background:linear-gradient(180deg, var(--gold), rgba(232,179,78,0.15));
+    z-index:4; pointer-events:none;
+    box-shadow:0 0 10px rgba(232,179,78,0.65);
+  }
+  .today-line::before{
+    content:'TODAY'; position:absolute; top:-2px; left:6px;
+    font-family:'JetBrains Mono', monospace; font-size:10px; font-weight:700;
+    color:var(--gold); letter-spacing:0.05em; white-space:nowrap;
+  }
+
+  .empty{
+    padding:40px 20px; text-align:center; color:var(--muted); font-size:14px;
+  }
+
+  /* ---- Forms ---- */
+  .panels{
+    display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:22px;
+  }
+  @media (max-width:760px){ .panels{ grid-template-columns:1fr; } }
+  .panel{
+    background:var(--surface); border:1px solid var(--rail); border-radius:12px;
+    padding:18px 18px 20px;
+  }
+  .panel h2{
+    font-family:'Space Grotesk', sans-serif; font-size:15px; margin:0 0 14px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .panel h2 .n{ color:var(--gold); }
+  .field-row{ display:flex; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
+  .field{ flex:1 1 140px; display:flex; flex-direction:column; gap:5px; }
+  .field label{ font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; }
+  .field input, .field select{
+    background:var(--bg); border:1px solid var(--rail); color:var(--text);
+    padding:9px 10px; border-radius:7px; font-size:13px; outline:none;
+  }
+  .field input[type=color]{ padding:3px; height:36px; cursor:pointer; }
+  .field input:focus, .field select:focus{ border-color:var(--gold); }
+  .panel .submit{ margin-top:4px; }
+  .hint{ color:var(--muted); font-size:12px; margin-top:10px; line-height:1.5; }
+  .hint code{ background:var(--bg); padding:1px 5px; border-radius:4px; font-family:'JetBrains Mono', monospace; }
+
+  footer{
+    margin-top:30px; color:var(--muted); font-size:12px; text-align:center; line-height:1.7;
+  }
+  footer a{ color:var(--gold); }
+
+  :focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+
+  @media (prefers-reduced-motion: reduce){
+    .brand h1 .dot{ animation:none; }
+    .banner{ animation:none; opacity:1; transform:none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <h1><span class="dot"></span>BANNER RAIL</h1>
+      <p>One rail, every game. Track your banners across everything you pull for — add your own games and events below.</p>
+    </div>
+    <div class="today-badge">TODAY <b id="todayLabel"></b></div>
+  </header>
+
+  <p id="dataStatus" style="color:var(--muted); font-size:11px; font-family:'JetBrains Mono', monospace; margin:-14px 0 18px;">Loading data…</p>
+
+  <div class="toolbar">
+    <div class="nav-btns">
+      <button class="btn" id="jumpToday">Jump to today</button>
+      <button class="btn" id="scrollLeft">&larr;</button>
+      <button class="btn" id="scrollRight">&rarr;</button>
+    </div>
+    <div class="actions">
+      <button class="btn gold" id="copyConfigBtn">Copy config as JSON</button>
+    </div>
+  </div>
+
+  <div class="rail-outer">
+    <div class="rail-scroll" id="railScroll">
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="item"><span class="chip"></span> Confirmed banner</div>
+    <div class="item"><span class="chip leak"></span> Leak / suspected — dates and lineup not official</div>
+  </div>
+
+  <div class="panels">
+    <div class="panel">
+      <h2><span class="n">+</span> Add a game</h2>
+      <div class="field-row">
+        <div class="field" style="flex:2 1 180px;">
+          <label for="gameName">Game name</label>
+          <input id="gameName" type="text" placeholder="e.g. Path to Nowhere" />
+        </div>
+        <div class="field" style="flex:0 0 70px;">
+          <label for="gameColor">Color</label>
+          <input id="gameColor" type="color" value="#6FE3A8" />
+        </div>
+      </div>
+      <button class="btn gold submit" id="addGameBtn">Add game</button>
+      <p class="hint">Rows appear on the rail below immediately. Removing a game also removes its banners.</p>
+    </div>
+
+    <div class="panel">
+      <h2><span class="n">+</span> Add a banner</h2>
+      <div class="field-row">
+        <div class="field">
+          <label for="bannerGame">Game</label>
+          <select id="bannerGame"></select>
+        </div>
+        <div class="field" style="flex:2 1 180px;">
+          <label for="bannerTitle">Banner name</label>
+          <input id="bannerTitle" type="text" placeholder="e.g. Character name / event" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="bannerStart">Start date</label>
+          <input id="bannerStart" type="date" />
+        </div>
+        <div class="field">
+          <label for="bannerEnd">End date</label>
+          <input id="bannerEnd" type="date" />
+        </div>
+      </div>
+      <div class="field-row" style="align-items:center;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); cursor:pointer;">
+          <input id="bannerLeak" type="checkbox" style="width:16px;height:16px;accent-color:var(--gold);" />
+          Mark as leak / unconfirmed
+        </label>
+      </div>
+      <button class="btn gold submit" id="addBannerBtn">Add banner</button>
+      <p class="hint">Hover a banner block on the rail to reveal a remove (&times;) button.</p>
+    </div>
+  </div>
+
+  <footer>
+    Confirmed banner dates and leaked/predicted ones (dashed, hatched) were accurate as of July 23, 2026 —
+    ask for a refresh any time to pull the latest schedules and leaks in. This page keeps your edits only for
+    the current session. Click <b>Copy config as JSON</b>, then paste it over the <code>initialState</code>
+    object near the top of the <code>&lt;script&gt;</code> in this file and re-save it to make changes permanent.
+  </footer>
+
+</div>
+
+<script>
+(function(){
+
+  /* =========================================================
+     EDIT ME — this is your permanent, default calendar data.
+     Replace this object with the JSON from "Copy config as JSON"
+     any time you want to lock in your current setup.
+     Dates are ISO strings, YYYY-MM-DD.
+  ========================================================== */
+  const initialState = {
+    games: [
+      { id:'genshin', name:'Genshin Impact',   color:'#F2A65A' },
+      { id:'hsr',     name:'Honkai: Star Rail', color:'#9B8CF2' },
+      { id:'zzz',     name:'Zenless Zone Zero', color:'#F25C78' },
+      { id:'ak',      name:'Arknights',         color:'#5CC8F2' },
+      { id:'wuwa',    name:'Wuthering Waves',   color:'#6FE3A8' },
+    ],
+    banners: [
+      // Real / official banner windows as of July 23, 2026 (server dates, may shift
+      // slightly — double-check in-game). Add/replace entries here as new banners
+      // are announced. `confirmed:false` marks leaks/predictions, not official yet.
+
+      // Genshin Impact — Version 6.7 "Luna VIII" (confirmed) → 7.0 "Snezhnaya" (leaked)
+      { id:'gi1', gameId:'genshin', title:'Sandrone & Citlali',        start:'2026-07-01', end:'2026-07-21', confirmed:true },
+      { id:'gi2', gameId:'genshin', title:'Raiden Shogun & Columbina', start:'2026-07-21', end:'2026-08-11', confirmed:true },
+      { id:'gi3', gameId:'genshin', title:'Odette debut (leak)',              start:'2026-08-12', end:'2026-09-02', confirmed:false },
+      { id:'gi4', gameId:'genshin', title:'Alyosha + reruns (leak)',          start:'2026-09-02', end:'2026-09-22', confirmed:false },
+
+      // Honkai: Star Rail — Version 4.4 (confirmed) → 4.5 (leaked)
+      { id:'hs1', gameId:'hsr', title:'Himeko · Nova',                                 start:'2026-07-15', end:'2026-08-25', confirmed:true },
+      { id:'hs2', gameId:'hsr', title:'Indelible Coterie: Sparxie/Dan Heng/Evernight',  start:'2026-07-15', end:'2026-08-05', confirmed:true },
+      { id:'hs3', gameId:'hsr', title:'Indelible Coterie: Cerydra/Anaxa/Aventurine',    start:'2026-08-05', end:'2026-08-25', confirmed:true },
+      { id:'hs4', gameId:'hsr', title:'Fate Collab: Rin Tohsaka & Gilgamesh',           start:'2026-07-24', end:'2026-08-25', confirmed:true },
+      { id:'hs5', gameId:'hsr', title:'Robin · Summeretto (leak)',                      start:'2026-08-25', end:'2026-09-16', confirmed:false },
+      { id:'hs6', gameId:'hsr', title:'Aventurine · Waveflair (leak)',                  start:'2026-09-16', end:'2026-10-06', confirmed:false },
+
+      // Zenless Zone Zero — Versions 3.0 → 3.1 (confirmed)
+      { id:'zz1', gameId:'zzz', title:'Norma & Sunna',         start:'2026-07-08', end:'2026-07-28', confirmed:true },
+      { id:'zz2', gameId:'zzz', title:'Remielle & Aria rerun', start:'2026-07-29', end:'2026-08-19', confirmed:true },
+      { id:'zz3', gameId:'zzz', title:'Sigrid debut',          start:'2026-08-19', end:'2026-09-08', confirmed:true },
+
+      // Arknights — 6.5th Anniversary (confirmed)
+      { id:'ak1', gameId:'ak', title:"Ashes to Ashes, Ages on Ages: Wang & Ch'en the Dawnstreak", start:'2026-07-16', end:'2026-07-30', confirmed:true },
+
+      // Wuthering Waves — Version 3.5 (confirmed) → 3.6 (leaked)
+      { id:'ww1', gameId:'wuwa', title:'Yangyang: Xuanling, Lynae & Luuk Herssen', start:'2026-07-10', end:'2026-07-31', confirmed:true },
+      { id:'ww2', gameId:'wuwa', title:'Suisui & Aemeath',                        start:'2026-07-31', end:'2026-08-19', confirmed:true },
+      { id:'ww3', gameId:'wuwa', title:'Qingxiao (leak, order TBC)',              start:'2026-08-20', end:'2026-09-10', confirmed:false },
+      { id:'ww4', gameId:'wuwa', title:'Jingran (leak, order TBC)',               start:'2026-09-10', end:'2026-10-01', confirmed:false },
+    ]
+  };
+
+  function addDays(n){
+    const d = new Date();
+    d.setHours(0,0,0,0);
+    d.setDate(d.getDate()+n);
+    return isoDate(d);
+  }
+  function isoDate(d){ return d.toISOString().slice(0,10); }
+  function parseISO(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y, m-1, d); }
+  function diffDays(a,b){ return Math.round((b-a)/86400000); }
+  function fmt(d, opts){ return d.toLocaleDateString(undefined, opts || {month:'short', day:'numeric'}); }
+  function uid(prefix){ return prefix + '_' + Math.random().toString(36).slice(2,9); }
+
+  let state = JSON.parse(JSON.stringify(initialState));
+
+  const DATA_URL = './data/banners.json';
+  const dataStatus = document.getElementById('dataStatus');
+
+  async function loadData(){
+    try{
+      const res = await fetch(DATA_URL, { cache: 'no-store' });
+      if (!res.ok) throw new Error('fetch failed: ' + res.status);
+      const json = await res.json();
+      if (!Array.isArray(json.games) || !Array.isArray(json.banners)) throw new Error('bad shape');
+      state = { games: json.games, banners: json.banners };
+      if (dataStatus) dataStatus.textContent = json.updated_at ? `Data updated ${json.updated_at}` : 'Data loaded';
+    } catch(err){
+      // Opened locally (file://) or data/banners.json missing — fall back to the
+      // config baked into this file above.
+      if (dataStatus) dataStatus.textContent = 'Using built-in data (data/banners.json not reachable)';
+    }
+  }
+
+  const DAY_W = 56;
+  const ROW_H = 64;
+
+  const grid = document.getElementById('grid');
+  const railScroll = document.getElementById('railScroll');
+  const bannerGameSelect = document.getElementById('bannerGame');
+  const todayLabel = document.getElementById('todayLabel');
+
+  const today = new Date(); today.setHours(0,0,0,0);
+  todayLabel.textContent = fmt(today, {weekday:'short', month:'short', day:'numeric', year:'numeric'});
+
+  function computeRange(){
+    let min = addDaysDate(today, -10);
+    let max = addDaysDate(today, 45);
+    state.banners.forEach(b=>{
+      const s = parseISO(b.start), e = parseISO(b.end);
+      if (s < min) min = addDaysDate(s, -5);
+      if (e > max) max = addDaysDate(e, 5);
+    });
+    return { min, max };
+  }
+  function addDaysDate(d, n){ const c = new Date(d); c.setDate(c.getDate()+n); return c; }
+
+  function render(){
+    grid.innerHTML = '';
+    const { min, max } = computeRange();
+    const totalDays = diffDays(min, max) + 1;
+    const trackWidth = totalDays * DAY_W;
+
+    // gutter head (corner)
+    const gutterHead = document.createElement('div');
+    gutterHead.className = 'gutter-head';
+    grid.appendChild(gutterHead);
+
+    // ruler track wrapper
+    const rulerWrap = document.createElement('div');
+    rulerWrap.className = 'ruler-track';
+    rulerWrap.style.width = trackWidth + 'px';
+
+    const ruler = document.createElement('div');
+    ruler.className = 'ruler';
+    ruler.style.width = trackWidth + 'px';
+    for(let i=0;i<totalDays;i++){
+      const d = addDaysDate(min, i);
+      const cell = document.createElement('div');
+      cell.className = 'day' + (isWeekend(d) ? ' weekend' : '');
+      cell.style.width = DAY_W + 'px';
+      if (d.getDate() === 1 || i === 0){
+        const flag = document.createElement('div');
+        flag.className = 'month-flag';
+        flag.textContent = d.toLocaleDateString(undefined,{month:'short'}) + (d.getMonth()===0 || i===0 ? " '" + String(d.getFullYear()).slice(2) : '');
+        cell.appendChild(flag);
+      }
+      const num = document.createElement('div');
+      num.className = 'dnum';
+      num.textContent = d.getDate();
+      num.style.marginTop = '14px';
+      cell.appendChild(num);
+      ruler.appendChild(cell);
+    }
+    rulerWrap.appendChild(ruler);
+
+    // today line container spanning full grid height, placed inside ruler-track so it scrolls with content
+    const linesLayer = document.createElement('div');
+    linesLayer.style.position = 'relative';
+    linesLayer.style.width = trackWidth + 'px';
+    const todayLine = document.createElement('div');
+    todayLine.className = 'today-line';
+    todayLine.style.left = (diffDays(min, today) * DAY_W + DAY_W/2) + 'px';
+    todayLine.style.height = (state.games.length * ROW_H) + 'px';
+    todayLine.style.top = '0px';
+    linesLayer.appendChild(todayLine);
+    linesLayer.style.height = '0px';
+    rulerWrap.appendChild(linesLayer);
+
+    grid.appendChild(rulerWrap);
+
+    if (state.games.length === 0){
+      const emptyGutter = document.createElement('div');
+      emptyGutter.className = 'gutter-row';
+      const emptyTrack = document.createElement('div');
+      emptyTrack.className = 'empty';
+      emptyTrack.textContent = 'No games yet — add one below to start your rail.';
+      grid.appendChild(emptyGutter);
+      grid.appendChild(emptyTrack);
+    }
+
+    state.games.forEach(game=>{
+      // gutter row (game label)
+      const gRow = document.createElement('div');
+      gRow.className = 'gutter-row';
+      gRow.innerHTML = `
+        <span class="swatch" style="background:${game.color}"></span>
+        <span class="gname">${escapeHtml(game.name)}</span>
+        <button class="row-remove" title="Remove ${escapeHtml(game.name)}" data-remove-game="${game.id}">&times;</button>
+      `;
+      grid.appendChild(gRow);
+
+      // track row
+      const track = document.createElement('div');
+      track.className = 'track';
+      track.style.width = trackWidth + 'px';
+      for(let i=0;i<totalDays;i++){
+        const d = addDaysDate(min, i);
+        const cell = document.createElement('div');
+        cell.className = 'cell' + (isWeekend(d) ? ' weekend' : '');
+        cell.style.left = (i*DAY_W) + 'px';
+        cell.style.width = DAY_W + 'px';
+        track.appendChild(cell);
+      }
+
+      state.banners.filter(b=>b.gameId===game.id).forEach(b=>{
+        const s = parseISO(b.start), e = parseISO(b.end);
+        const left = diffDays(min, s) * DAY_W;
+        const width = (diffDays(s, e) + 1) * DAY_W - 6;
+        const isLeak = b.confirmed === false;
+        const el = document.createElement('div');
+        el.className = 'banner' + (isLeak ? ' leak' : '');
+        el.style.left = (left + 3) + 'px';
+        el.style.width = Math.max(width, 40) + 'px';
+        el.style.background = game.color;
+        el.title = `${b.title}${isLeak ? ' (unconfirmed leak)' : ''}\n${fmt(s,{month:'short',day:'numeric'})} – ${fmt(e,{month:'short',day:'numeric',year:'numeric'})}`;
+        el.innerHTML = `${isLeak ? '<span class="tag">LEAK</span>' : ''}<span>${escapeHtml(b.title)}</span><button class="x" data-remove-banner="${b.id}" title="Remove banner">&times;</button>`;
+        track.appendChild(el);
+      });
+
+      grid.appendChild(track);
+    });
+
+    // wire remove buttons
+    grid.querySelectorAll('[data-remove-game]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const id = btn.getAttribute('data-remove-game');
+        state.games = state.games.filter(g=>g.id!==id);
+        state.banners = state.banners.filter(b=>b.gameId!==id);
+        render();
+        refreshBannerGameOptions();
+      });
+    });
+    grid.querySelectorAll('[data-remove-banner]').forEach(btn=>{
+      btn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        const id = btn.getAttribute('data-remove-banner');
+        state.banners = state.banners.filter(b=>b.id!==id);
+        render();
+      });
+    });
+  }
+
+  function isWeekend(d){ const day = d.getDay(); return day===0 || day===6; }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function refreshBannerGameOptions(){
+    bannerGameSelect.innerHTML = state.games.map(g=>`<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('');
+  }
+
+  // ---- Controls ----
+  document.getElementById('jumpToday').addEventListener('click', ()=>{
+    const { min } = computeRange();
+    const x = diffDays(min, today) * DAY_W - 120;
+    railScroll.scrollTo({ left: Math.max(x,0), behavior:'smooth' });
+  });
+  document.getElementById('scrollLeft').addEventListener('click', ()=>{
+    railScroll.scrollBy({ left: -DAY_W*7, behavior:'smooth' });
+  });
+  document.getElementById('scrollRight').addEventListener('click', ()=>{
+    railScroll.scrollBy({ left: DAY_W*7, behavior:'smooth' });
+  });
+
+  document.getElementById('addGameBtn').addEventListener('click', ()=>{
+    const nameInput = document.getElementById('gameName');
+    const colorInput = document.getElementById('gameColor');
+    const name = nameInput.value.trim();
+    if (!name) { nameInput.focus(); return; }
+    state.games.push({ id: uid('g'), name, color: colorInput.value });
+    nameInput.value = '';
+    render();
+    refreshBannerGameOptions();
+  });
+
+  document.getElementById('addBannerBtn').addEventListener('click', ()=>{
+    const titleInput = document.getElementById('bannerTitle');
+    const startInput = document.getElementById('bannerStart');
+    const endInput = document.getElementById('bannerEnd');
+    const leakInput = document.getElementById('bannerLeak');
+    const gameId = bannerGameSelect.value;
+    const title = titleInput.value.trim();
+    if (!gameId){ return; }
+    if (!title){ titleInput.focus(); return; }
+    if (!startInput.value || !endInput.value){ (startInput.value?endInput:startInput).focus(); return; }
+    if (parseISO(endInput.value) < parseISO(startInput.value)){
+      endInput.focus();
+      return;
+    }
+    state.banners.push({ id: uid('b'), gameId, title, start: startInput.value, end: endInput.value, confirmed: !leakInput.checked });
+    titleInput.value = '';
+    leakInput.checked = false;
+    render();
+  });
+
+  document.getElementById('copyConfigBtn').addEventListener('click', ()=>{
+    const out = {
+      games: state.games,
+      banners: state.banners
+    };
+    const json = 'const initialState = ' + JSON.stringify(out, null, 2) + ';';
+    const btn = document.getElementById('copyConfigBtn');
+    const done = (msg)=>{ const old = btn.textContent; btn.textContent = msg; setTimeout(()=>btn.textContent = old, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(json).then(()=>done('Copied ✓')).catch(()=>{ window.prompt('Copy this JSON:', json); });
+    } else {
+      window.prompt('Copy this JSON:', json);
+    }
+  });
+
+  (async function init(){
+    await loadData();
+    refreshBannerGameOptions();
+    render();
+  })();
+
+  // keep today line height in sync if window resizes rows (defensive re-render)
+  window.addEventListener('resize', render);
+
+})();
+</script>
+</body>
+</html>
